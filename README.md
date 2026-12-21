@@ -16,12 +16,24 @@ Abre `index.html` en el navegador: no necesita instalación ni conexión.
 
 ## Contenido
 - 4 mundos × 3 niveles: Cripta Musgosa, Templo del Sol, Caverna Helada y Forja Ardiente.
+- El Templo del Sol (mundo 2) es vertical: torres de salas apiladas que se suben con saltos
+  en zigzag, escaleras, cadenas y plataformas móviles. En el 2-3 el coloso duerme bajo el
+  suelo y, al despertar, sube arrasando los pisos que dejas atrás.
 - Llaves y puertas, cajas empujables, botones, palancas y rejas, bloques que se derrumban,
   hielo resbaladizo, plataformas móviles, cadenas y lava.
-- Mapas horizontales y largos (unas 190–255 casillas) de una pantalla de alto, llenos de
-  plataformas a varias alturas: pasarelas elevadas con carril por debajo, repisas altas con
-  la llave, puentes de plataformas colgadas de cadenas sobre pozos de pinchos o lagos de lava,
-  cascadas de lava intermitentes, pilares de fondo, estalactitas y fondo en parallax.
+- Cada nivel normal es una sala compacta de 2-3 pantallas (la cámara enseña unas 24×14
+  casillas) con su propia idea:
+  - 1-1 La entrada: la llave tiene patas y huye de ti por la sala.
+  - 1-2 Cripta a oscuras: solo te alumbra tu propia luz; lanzaflechas en la oscuridad.
+  - 2-1 Losas del sol y la luna: cada salto cambia qué losas son sólidas.
+  - 2-2 Torre de muelles: muelles que te lanzan, aplastadores y cintas transportadoras.
+  - 3-1 Ventisca: ráfagas de viento sobre hielo; escóndete tras los pilares. Al coger la
+    llave el hielo se agrieta.
+  - 3-2 La gruta de las sierras: sierras en raíles y plataformas móviles; el suelo de arriba
+    se hunde al coger la llave.
+  - 4-1 La forja inundada: al coger la llave, la lava empieza a subir.
+  - 4-2 La sala de máquinas: rayos, cintas, aplastadores, llamaradas y flechas a la vez.
+- Los niveles de jefe siguen con cámara cercana (zoom ×1.5) y mapas largos de persecución.
 - Dificultad por mundos, marcada con el color del número: 1 verde (fácil), 2 naranja (medio),
   3 morado (difícil), 4 rojo (muy difícil). El tercer nivel de cada mundo es el del jefe.
 - Un jefe gigante por mundo (Golem de musgo, Coloso del sol, Gigante de hielo, Golem de lava)
