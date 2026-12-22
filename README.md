@@ -17,7 +17,7 @@ Abre `index.html` en el navegador: no necesita instalación ni conexión.
 ## Contenido
 - 4 mundos × 3 niveles: Cripta Musgosa, Templo del Sol, Caverna Helada y Forja Ardiente.
 - El Templo del Sol (mundo 2) es vertical: torres de salas apiladas que se suben con saltos
-  en zigzag, escaleras, cadenas y plataformas móviles. En el 2-3 el coloso duerme bajo el
+  en zigzag, escaleras, cadenas y plataformas móviles. En el 2-3 el escarabajo del sol duerme bajo el
   suelo y, al despertar, sube arrasando los pisos que dejas atrás.
 - Llaves y puertas, cajas empujables, botones, palancas y rejas, bloques que se derrumban,
   hielo resbaladizo, plataformas móviles, cadenas y lava.
@@ -33,13 +33,16 @@ Abre `index.html` en el navegador: no necesita instalación ni conexión.
     se hunde al coger la llave.
   - 4-1 La forja inundada: al coger la llave, la lava empieza a subir.
   - 4-2 La sala de máquinas: rayos, cintas, aplastadores, llamaradas y flechas a la vez.
-- Los niveles de jefe siguen con cámara cercana (zoom ×1.5) y mapas largos de persecución.
+- Los niveles de jefe son mapas largos de persecución, con la misma vista (zoom ×1) que los demás. El 2-3
+  coloca al pato en la parte baja de la pantalla para ver el camino hacia arriba.
 - Dificultad por mundos, marcada con el color del número: 1 verde (fácil), 2 naranja (medio),
   3 morado (difícil), 4 rojo (muy difícil). El tercer nivel de cada mundo es el del jefe.
-- Un jefe gigante por mundo (Golem de musgo, Coloso del sol, Gigante de hielo, Golem de lava)
-  que ocupa toda la pantalla: duerme hasta que te mueves, luego te persigue destruyendo el
+- Un jefe gigante por mundo, en pixel art y cada uno con su silueta: el Rey Seta es un titán de piedra
+  enterrado hasta el pecho que se arrastra en una ola de tierra; el Escarabajo del Sol, alado y con el sol entre las patas, trepa desde abajo sobre una ola de arena que marca la línea mortal; la Gran Morsa se desliza de
+  perfil sobre un témpano; y la Locomotora Infernal tiende su propia vía sobre el vacío. Cada uno
+  duerme hasta que te mueves, luego te persigue destruyendo el
   mapa a tu espalda, golpea con el puño y (mundos 2-4) dispara proyectiles que hay que saltar.
-- El pato tiene vida propia: bocadillos ("¡OH NO! ¡VIENE EL GOLEM DE LAVA!"), parpadea,
+- El pato tiene vida propia: bocadillos ("¡OH NO! ¡VIENE LA GRAN MORSA!"), parpadea,
   se estira y aplasta al saltar, mira alrededor si te quedas quieto…
 - Enemigos: babosas y ranas (puedes saltarles encima), murciélagos, bolas de pinchos,
   llamaradas, bolas de lava, rocas rodantes y carámbanos.
