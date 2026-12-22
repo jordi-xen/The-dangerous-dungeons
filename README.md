@@ -18,8 +18,10 @@ Abre `index.html` en el navegador: no necesita instalación ni conexión.
 - Portada animada: el pato y los patitos huyen de los cuatro jefes por turnos, y el título, los
   botones y el escenario cambian con cada mundo. Se maneja con ratón, teclado o toque; el pato y el
   jefe reaccionan si los pulsas.
-- Ajustes (en la portada): sonido, volumen de música y de efectos, temblor de pantalla y resumen
+- Ajustes (en la portada y en la pausa): sonido, volumen de música y de efectos, temblor de pantalla y resumen
   de controles. Se guardan en el navegador.
+- Pausa: continuar, reiniciar, ajustes, menú de niveles y menú principal.
+- Cada nivel se abre al superar el anterior. En los ajustes de la portada se puede borrar el progreso.
 - Selección de niveles: cada nivel es una puerta (con cadenas si está bloqueada, iluminada si está
   superada, con ojos si dentro hay un jefe) y el pato salta a la que elijas.
 
