@@ -656,9 +656,13 @@ const LEVELS=[
 // ============================== AUDIO ================================
 let AC=null,master=null,musG=null,sfxG=null,muted=false;
 try{muted=localStorage.getItem('mc_mute')==='1'}catch(e){}
+// ajustes guardados: volúmenes de 0 a 10 y temblor de pantalla
+const CFG={mus:10,sfx:10,shake:true};
+try{const c=JSON.parse(localStorage.getItem('mc_ajustes')||'{}');for(const k of['mus','sfx'])if(Number.isFinite(c[k]))CFG[k]=Math.max(0,Math.min(10,Math.round(c[k])));if(typeof c.shake==='boolean')CFG.shake=c.shake}catch(e){}
+function applyCfg(){if(musG)musG.gain.value=.22*CFG.mus/10;if(sfxG)sfxG.gain.value=.8*CFG.sfx/10;try{localStorage.setItem('mc_ajustes',JSON.stringify(CFG))}catch(e){}}
 function audioInit(){
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
-    musG=AC.createGain();musG.gain.value=.22;musG.connect(master);sfxG=AC.createGain();sfxG.gain.value=.8;sfxG.connect(master)}catch(e){AC=null}}
+    musG=AC.createGain();musG.gain.value=.22*CFG.mus/10;musG.connect(master);sfxG=AC.createGain();sfxG.gain.value=.8*CFG.sfx/10;sfxG.connect(master)}catch(e){AC=null}}
   if(AC&&AC.state==='suspended')AC.resume();
 }
 function setMute(m){muted=m;try{localStorage.setItem('mc_mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:.55}
@@ -761,7 +765,8 @@ scr.addEventListener('touchend',onTouch,{passive:false});scr.addEventListener('t
 const mouse={x:-1,y:-1,on:false};
 scr.addEventListener('mousemove',e=>{const r=scr.getBoundingClientRect();mouse.x=(e.clientX-r.left)*VW/r.width;mouse.y=(e.clientY-r.top)*VH/r.height;mouse.on=true;mouse.mv=true});
 scr.addEventListener('mouseleave',()=>{mouse.on=false});
-scr.addEventListener('mousedown',e=>{audioInit();const r=scr.getBoundingClientRect();taps.push({x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height})});
+addEventListener('mouseup',()=>{mouse.dn=false});
+scr.addEventListener('mousedown',e=>{audioInit();mouse.dn=true;const r=scr.getBoundingClientRect();taps.push({x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height})});
 const IN={};
 function readInput(){
   IN.l=anyK(LEFTK)||TCH.l;IN.r=anyK(RIGHTK)||TCH.r;IN.down=anyK(DOWNK)||TCH.d;
@@ -1710,7 +1715,7 @@ let GLOW=null;
 function glowSprite(){if(GLOW)return GLOW;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,190,90,.55)');gr.addColorStop(.5,'rgba(255,140,40,.18)');gr.addColorStop(1,'rgba(255,120,30,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return GLOW=c}
 function drawWorld(){
   g.setTransform(2*ZS,0,0,2*ZS,0,0);
-  const sx=Math.round(cam.x+(shake?rnd(-shake,shake)*.5:0)),sy=Math.round(cam.y+(shake?rnd(-shake,shake)*.5:0));  g.fillStyle=pal.void;g.fillRect(0,0,ZW,ZH);
+  const shk=CFG.shake?shake:0,sx=Math.round(cam.x+(shk?rnd(-shk,shk)*.5:0)),sy=Math.round(cam.y+(shk?rnd(-shk,shk)*.5:0));  g.fillStyle=pal.void;g.fillRect(0,0,ZW,ZH);
   g.drawImage(bgLayer,-sx,-sy);
   // parallax: siluetas lejanas a media velocidad
   {const pl=paraLayer(curWorld),ox=-Math.round(sx*.5)%pl.width,oy=-Math.round(sy*.5)%pl.height;
@@ -2434,7 +2439,7 @@ function drawWipe(){if(!wipe)return;const im=stoneTile(wipe.w);for(let j=0;j<14;
 let TS_=null,titleT=0,titleSel=0;
 const SCENE_LEN=660;
 function titleBtns(){const n=Math.min(SAVE.unlocked,LEVELS.length-1);
-  return[{id:'play',label:n>0?'CONTINUAR '+(LEVELS[n].w+1)+'-'+(n%3+1):'JUGAR'},{id:'levels',label:'NIVELES'},{id:'mute',label:muted?'SONIDO: NO':'SONIDO: SI'}].map((b,i)=>({...b,x:264,y:101+i*26,w:108,h:19}))}
+  return[{id:'play',label:n>0?'CONTINUAR '+(LEVELS[n].w+1)+'-'+(n%3+1):'JUGAR'},{id:'levels',label:'NIVELES'},{id:'cfg',label:'AJUSTES'}].map((b,i)=>({...b,x:264,y:101+i*26,w:108,h:19}))}
 function titleScene(w){
   // nivel de mentira: un pasillo largo con pinchos sueltos, cargado con el mismo motor que los de verdad
   const W=112,rows=[];for(let y=0;y<14;y++){let r='';for(let x=0;x<W;x++)r+=x===0||x===W-1||y<1||y>10?'#':(y===10&&x>26&&x%13===6)?'^':x===13&&y===10?'P':'.';rows.push(r)}
@@ -2459,8 +2464,55 @@ function titleTick(){
   updateParticles();updateBubbles();if(shake>0)shake=Math.max(0,shake-.5);
 }
 function titleHop(v){P.vy=-v;P.onGround=false;P.sq=.3}
+// ---- AJUSTES: tablón de piedra sobre la portada ----
+let cfgOpen=false,cfgSel=0,cfgT=0,cfgDrag=null;
+const CFG_ROWS=[{id:'on',label:'SONIDO'},{id:'mus',label:'MUSICA',vol:1},{id:'sfx',label:'EFECTOS',vol:1},{id:'shake',label:'TEMBLOR'},{id:'back',label:'VOLVER'}].map((r,i)=>i<4?{...r,x:80,y:56+i*20,w:224,h:17}:{...r,x:138,y:184,w:108,h:17});
+const VOLX=178,VOLS=9; // primer bloque de la barra y ancho de cada uno
+function closeCfg(){cfgOpen=false;cfgDrag=null;SFX.select();scr.style.cursor='default'}
+function setVol(k,v){v=clamp(v,0,10);if(v===CFG[k])return;CFG[k]=v;if(muted&&v>0)setMute(false);applyCfg();if(k==='sfx')SFX.gem();else SFX.select()}
+function togCfg(id){if(id==='on')setMute(!muted);else{CFG.shake=!CFG.shake;applyCfg();if(CFG.shake)shake=8}SFX.select()}
+function updateCfg(){
+  cfgT++;const n=CFG_ROWS.length;
+  if(IN.back){closeCfg();return}
+  if(anyP(DOWNK))cfgSel=(cfgSel+1)%n,SFX.select();if(anyP(UPK))cfgSel=(cfgSel+n-1)%n,SFX.select();
+  const hv=mouse.on&&!isTouch?CFG_ROWS.findIndex(r=>inR(mouse,r)):-1;
+  if(hv>=0&&mouse.mv&&hv!==cfgSel&&!cfgDrag){cfgSel=hv;SFX.select()}
+  scr.style.cursor=hv>=0||cfgDrag?'pointer':'default';
+  const d=(anyP(RIGHTK)?1:0)-(anyP(LEFTK)?1:0),R=CFG_ROWS[cfgSel];
+  if(d&&R.vol)setVol(R.id,CFG[R.id]+d);else if((d||IN.ok)&&!R.vol&&R.id!=='back')togCfg(R.id);
+  else if(IN.ok&&R.id==='back'){closeCfg();return}
+  const at=x=>clamp(Math.ceil((x-VOLX)/VOLS),0,10);
+  if(!mouse.dn)cfgDrag=null;else if(cfgDrag&&mouse.mv)setVol(cfgDrag,at(mouse.x));
+  for(const t of taps){spark(t.x,t.y,8,['#ffd84a','#fff6c0','#ff9a40']);const i=CFG_ROWS.findIndex(r=>inR(t,r));if(i<0)continue;cfgSel=i;const r=CFG_ROWS[i];
+    if(r.id==='back'){closeCfg();return}
+    if(!r.vol)togCfg(r.id);
+    else if(t.x>=VOLX+VOLS*10+2)setVol(r.id,CFG[r.id]+1);
+    else if(t.x>=VOLX-16&&t.x<VOLX-3)setVol(r.id,CFG[r.id]-1);
+    else if(t.x>=VOLX-3){setVol(r.id,at(t.x));if(mouse.dn)cfgDrag=r.id}}
+}
+function drawCfg(){
+  const w=TS_.w,p=WORLDS[w].pal,e=clamp(cfgT/14,0,1),k=1-Math.pow(1-e,3);
+  g.fillStyle='rgba(7,6,10,'+.68*k+')';g.fillRect(0,0,VW,VH);
+  g.save();g.translate(0,-Math.round((1-k)*VH)); // el tablón baja del techo con sus cadenas
+  for(const x of[96,284])for(let y=-4;y<14;y+=6){bR(x,y,4,5,'#07060a');bR(x+1,y+1,2,3,'#8a94a4')}
+  panel(68,14,248,196);drawWord('AJUSTES',129,24,3,'oro',99,0,.6);
+  CFG_ROWS.forEach((r,i)=>{const sel=i===cfgSel;
+    if(r.id==='back'){stoneBtn(r.x,r.y,r.w,r.h,r.label,sel,w);return}
+    if(sel){bR(r.x,r.y,r.w,r.h,p.mort);bR(r.x,r.y,2,r.h,'#ffd84a');bR(r.x+r.w-2,r.y,2,r.h,'#ffd84a')}
+    const off=r.vol&&muted;txt(r.label,r.x+10,r.y+5,sel?'#ffffff':'#cfc4dd',1);
+    if(r.vol){const v=CFG[r.id];
+      for(let b=0;b<10;b++){const X=VOLX+b*VOLS,h=5+Math.round(b*.7),Y=r.y+14-h,on=b<v;bR(X-1,Y-1,VOLS-1,h+2,'#07060a');bR(X,Y,VOLS-3,h,on?off?'#6f6780':'#ffc42e':p.void);bR(X,Y,VOLS-3,1,on?off?'#a89cba':'#fff2a0':p.lo)}
+      const c=sel?'#ffd84a':'#a89cba';for(let q=0;q<4;q++){bR(VOLX-13+q,r.y+8-q,1,q*2+1,c);bR(VOLX+VOLS*10+9-q,r.y+8-q,1,q*2+1,c)}
+      txt(''+v,r.x+r.w-6,r.y+5,off?'#a89cba':'#ffe25a',1,'r')}
+    else{const on=r.id==='on'?!muted:CFG.shake,X=VOLX,Y=r.y+3;bR(X-1,Y-1,28,13,'#07060a');bR(X,Y,26,11,on?'#3f9a4a':p.void);bR(X,Y,26,1,on?'#8be07a':p.lo);const K_=on?X+14:X+1;bR(K_,Y+1,11,9,'#07060a');bR(K_+1,Y+1,9,8,on?'#ffd23f':'#8a8496');bR(K_+1,Y+1,9,2,on?'#fff2a0':'#b8b2c4');txt(on?'SI':'NO',X+36,r.y+5,on?'#8be07a':'#a89cba',1)}});
+  bR(84,138,216,1,p.lo);
+  const L=isTouch?['BOTONES EN PANTALLA:','MOVER, BAJAR Y SALTAR']:['MOVER: FLECHAS O WASD','SALTAR: ESPACIO O Z','PAUSA: ESC   REINICIAR: R'];
+  L.forEach((t,i)=>txt(t,VW/2,145+i*12,i%2?'#a89cba':'#d8cce6',1,'c'));
+  g.restore();
+}
 function updateTitle(){
   const B=titleBtns();let act=null;titleTick();
+  if(cfgOpen){updateCfg();return}
   if(anyP(DOWNK))titleSel=(titleSel+1)%B.length,SFX.select();if(anyP(UPK))titleSel=(titleSel+B.length-1)%B.length,SFX.select();
   let hv=-1;if(mouse.on&&!isTouch)B.forEach((b,i)=>{if(inR(mouse,b))hv=i});
   if(hv>=0&&mouse.mv&&hv!==titleSel){titleSel=hv;SFX.select()}
@@ -2472,10 +2524,10 @@ function updateTitle(){
     else if(inR(t,duck)){SFX.quack();feathers(P.x+5,P.y+6,8);if(P.onGround)titleHop(3.6);sayRnd(['¡CUAC!','¡EH! ¡QUE VOY CON PRISA!','¡MENOS TOCAR Y MAS JUGAR!'],80)}
     else if(inR(t,boss)){guardian.roarT=60;shake=8;SFX.roar();sayRnd(['¡NO LO ENFADES!','¡PERO NO LE TOQUES!','¡QUE ME PILLA!'],80)}}
   if(!act)return;SFX.start();
-  if(act==='mute')setMute(!muted);
+  if(act==='cfg'){cfgOpen=true;cfgT=0;cfgSel=0}
   else{scr.style.cursor='default';if(act==='play')startLevel(Math.min(SAVE.unlocked,LEVELS.length-1));else wipeTo(()=>{state='select';stateT=0;selIdx=Math.min(SAVE.unlocked,LEVELS.length-1);SD=null},TS_.w)}
 }
-function goTitle(){scr.style.cursor='default';wipeTo(()=>{state='title';stateT=0;titleT=0;TS_=null;titleTick();playSong(0)},LEVELS[selIdx].w)}
+function goTitle(){cfgOpen=false;scr.style.cursor='default';wipeTo(()=>{state='title';stateT=0;titleT=0;TS_=null;titleTick();playSong(0)},LEVELS[selIdx].w)}
 function drawTitle(){
   if(!TS_)titleScene(0);const w=TS_.w,W=WORLDS[w];
   drawWorld();
@@ -2489,7 +2541,7 @@ function drawTitle(){
     flame(66,34);flame(VW-66,34)}
   if(titleT>50)txt('UN PATO, UNA LLAVE Y MUCHAS TRAMPAS',VW/2,89,'#ffe2a0',1,'c');
   titleBtns().forEach((b,i)=>{const e=clamp((titleT-56-i*7)/16,0,1),k=1-Math.pow(1-e,3);if(e>0)stoneBtn(Math.round(b.x+(1-k)*140),b.y,b.w,b.h,b.label,i===titleSel,w)});
-  if(!isTouch){txt('FLECHAS/WASD: MOVER   ESPACIO/Z: SALTAR',VW/2,201,'#d8cce6',1,'c');txt('^ _ : ESCALERAS   R: REINICIAR   M: SONIDO',VW/2,212,'#a89cba',1,'c')}
+  if(cfgOpen)drawCfg();
   uiDraw();
 }
 
