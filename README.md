@@ -14,6 +14,13 @@ Abre `index.html` en el navegador: no necesita instalación ni conexión.
 | Reiniciar nivel | R | menú de pausa |
 | Pausa / sonido | Esc o P / M | botón ❚❚ |
 
+## Menús
+- Portada animada: el pato y los patitos huyen de los cuatro jefes por turnos, y el título, los
+  botones y el escenario cambian con cada mundo. Se maneja con ratón, teclado o toque; el pato y el
+  jefe reaccionan si los pulsas.
+- Selección de niveles: cada nivel es una puerta (con cadenas si está bloqueada, iluminada si está
+  superada, con ojos si dentro hay un jefe) y el pato salta a la que elijas.
+
 ## Contenido
 - 4 mundos × 3 niveles: Cripta Musgosa, Templo del Sol, Caverna Helada y Forja Ardiente.
 - El Templo del Sol (mundo 2) es vertical: torres de salas apiladas que se suben con saltos
