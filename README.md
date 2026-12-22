@@ -40,8 +40,8 @@ Abre `index.html` en el navegador: no necesita instalación ni conexión.
 - Un jefe gigante por mundo, en pixel art y cada uno con su silueta: el Rey Seta es un titán de piedra
   enterrado hasta el pecho que se arrastra en una ola de tierra; el Escarabajo del Sol, alado y con el sol entre las patas, trepa desde abajo sobre una ola de arena que marca la línea mortal; la Gran Morsa se desliza de
   perfil sobre un témpano; y la Locomotora Infernal tiende su propia vía sobre el vacío. Cada uno
-  duerme hasta que te mueves, luego te persigue destruyendo el
-  mapa a tu espalda, golpea con el puño y (mundos 2-4) dispara proyectiles que hay que saltar.
+  duerme hasta que te mueves, luego te persigue destruyendo a tu espalda
+  el suelo, las plataformas y las trampas (en 1-3, 3-3 y 4-3 el techo, la pared del fondo y las antorchas se quedan), golpea con el puño y (mundos 2-4) dispara proyectiles que hay que saltar.
 - El pato tiene vida propia: bocadillos ("¡OH NO! ¡VIENE LA GRAN MORSA!"), parpadea,
   se estira y aplasta al saltar, mira alrededor si te quedas quieto…
 - Enemigos: babosas y ranas (puedes saltarles encima), murciélagos, bolas de pinchos,
